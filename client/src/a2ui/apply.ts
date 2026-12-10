@@ -1,4 +1,4 @@
-import type { A2UIMessage, A2UISurface } from './types';
+import type { A2UISurface } from './types';
 import { sanitizeA2UIMessages } from './validate';
 
 export function applyA2UIMessages(surface: A2UISurface | undefined, raw: unknown): A2UISurface | undefined {
