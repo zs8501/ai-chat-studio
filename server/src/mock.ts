@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { buildDemoUiEvent } from './a2ui/demo.js';
 import type { ChatParams, StreamEvent } from './types.js';
 
 const REASONING = `用户发来了一个问题，我先梳理一下要点：
@@ -35,12 +36,15 @@ async function* streamChat(url: string, body: unknown) {
 | 中断生成 | AbortController |
 | 状态管理 | Zustand + persist |
 | 渲染优化 | requestAnimationFrame 批量合并 |
+| GenUI / A2UI | 声明式 JSON + 组件白名单渲染 |
 
 ### 3. 接入真实模型
 
 1. 复制 \`.env.example\` 为 \`.env\`
 2. 填入 DeepSeek 的 API Key
 3. 重启服务即可
+
+下方卡片由 \`ui\` SSE 事件驱动（A2UI）。
 `;
 }
 
@@ -61,6 +65,7 @@ export async function* mockStream(params: ChatParams, signal: AbortSignal): Asyn
     yield { type: 'content', content: piece };
   }
 
+  yield buildDemoUiEvent(question);
   yield { type: 'usage', usage: { prompt: question.length, completion: answer.length } };
 }
 

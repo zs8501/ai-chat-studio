@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { applyA2UIMessages } from '../a2ui/apply';
+import { extractA2UIFromMarkdown } from '../a2ui/parse';
 import { streamChat } from '../api/chat';
 import { uid } from '../lib/utils';
 import { getPreset } from '../presets';
@@ -72,10 +74,13 @@ export const useChatStore = create<ChatState>()(
           if (!pending.content && !pending.reasoning) return;
           const chunk = pending;
           pending = { content: '', reasoning: '' };
-          patchMessage(convId, assistant.id, (m) => ({
-            content: m.content + chunk.content,
-            reasoning: (m.reasoning ?? '') + chunk.reasoning,
-          }));
+          patchMessage(convId, assistant.id, (m) => {
+            const content = m.content + chunk.content;
+            const reasoning = (m.reasoning ?? '') + chunk.reasoning;
+            // 流式过程中尝试解析 ```a2ui 代码块（不完整 JSON 会被忽略）
+            const ui = extractA2UIFromMarkdown(content, m.ui) ?? m.ui;
+            return { content, reasoning, ui };
+          });
         };
         const scheduleFlush = () => {
           if (!frame) frame = requestAnimationFrame(flush);
@@ -90,6 +95,8 @@ export const useChatStore = create<ChatState>()(
             {
               model: conv.model,
               messages: [{ role: 'system', content: getPreset(conv.presetId).systemPrompt }, ...history],
+              // 供前端 Mock 判断是否附带 GenUI 演示面板
+              meta: { presetId: conv.presetId },
             },
             {
               signal: current.signal,
@@ -103,6 +110,12 @@ export const useChatStore = create<ChatState>()(
                     pending.reasoning += event.content;
                     scheduleFlush();
                     break;
+                  case 'ui':
+                    flushNow();
+                    patchMessage(convId, assistant.id, (m) => ({
+                      ui: applyA2UIMessages(m.ui, event.messages),
+                    }));
+                    break;
                   case 'usage':
                     patchMessage(convId, assistant.id, () => ({ usage: event.usage }));
                     break;
@@ -113,7 +126,10 @@ export const useChatStore = create<ChatState>()(
             },
           );
           flushNow();
-          patchMessage(convId, assistant.id, () => ({ status: 'done' }));
+          patchMessage(convId, assistant.id, (m) => ({
+            status: 'done',
+            ui: extractA2UIFromMarkdown(m.content, m.ui) ?? m.ui,
+          }));
         } catch (err) {
           flushNow();
           if (current.signal.aborted) {

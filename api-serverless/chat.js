@@ -49,6 +49,27 @@ const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify(payl
     await sleep(10, undefined, { signal });
     send(res, { type: 'content', content: piece });
   }
+  const q = String(question).trim() || '未命名问题';
+  send(res, {
+    type: 'ui',
+    messages: [
+      { type: 'createSurface', surfaceId: 'demo', root: 'root' },
+      {
+        type: 'updateComponents',
+        surfaceId: 'demo',
+        components: [
+          { id: 'root', type: 'Column', children: ['title', 'card'] },
+          { id: 'title', type: 'Text', props: { text: 'GenUI · A2UI 动态界面', weight: 'bold', size: 'lg' } },
+          { id: 'card', type: 'Card', children: ['body'], props: { title: q.slice(0, 36) } },
+          {
+            id: 'body',
+            type: 'Markdown',
+            props: { text: 'Agent 下发声明式 JSON，前端按组件白名单渲染（不执行模型代码）。' },
+          },
+        ],
+      },
+    ],
+  });
   send(res, { type: 'usage', usage: { prompt: String(question).length, completion: answer.length } });
 }
 

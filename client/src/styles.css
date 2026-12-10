@@ -706,3 +706,146 @@ button:disabled {
     padding-top: 6vh;
   }
 }
+
+/* ---------- GenUI / A2UI ---------- */
+.a2ui-surface {
+  position: relative;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.a2ui-surface-tag {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 11px;
+  color: var(--text-soft);
+  letter-spacing: 0.02em;
+}
+
+.a2ui-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.a2ui-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.a2ui-text-lg {
+  font-size: 16px;
+}
+
+.a2ui-text-bold {
+  font-weight: 650;
+}
+
+.a2ui-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--bg-hover);
+}
+
+.a2ui-badge-primary {
+  color: #fff;
+  background: var(--primary);
+}
+
+.a2ui-metric {
+  min-width: 88px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.a2ui-metric-value {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.a2ui-metric-label {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.a2ui-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2px 0;
+}
+
+.a2ui-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.a2ui-card-title {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.a2ui-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.a2ui-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.a2ui-list-item {
+  margin: 4px 0;
+}
+
+.a2ui-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.a2ui-btn-primary {
+  color: #fff;
+  border-color: transparent;
+  background: var(--primary);
+}
+
+.a2ui-btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.a2ui-btn-ghost:hover {
+  background: var(--bg-hover);
+}
+
+.a2ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.a2ui-input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}

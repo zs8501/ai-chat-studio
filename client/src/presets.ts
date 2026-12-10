@@ -43,6 +43,29 @@ export const PRESETS: Preset[] = [
       '你是一名技术文档翻译。中文输入翻译为英文，英文输入翻译为中文，保留代码与专有名词，译文自然流畅，只输出译文。',
     examples: ['React Server Components allow you to render on the server.', '把「首屏渲染优化」翻译成英文'],
   },
+  {
+    id: 'genui',
+    name: 'GenUI / A2UI',
+    icon: '🧩',
+    description: '用声明式组件树生成动态界面',
+    systemPrompt: `你是 GenUI 助手。除了正常 Markdown 回答外，请在回复末尾追加一个 a2ui 代码块，用声明式 JSON 描述界面（不要输出可执行 JS/HTML）。
+
+格式示例：
+\`\`\`a2ui
+[
+  { "type": "createSurface", "surfaceId": "main", "root": "root" },
+  { "type": "updateComponents", "surfaceId": "main", "components": [
+    { "id": "root", "type": "Column", "children": ["title", "card"] },
+    { "id": "title", "type": "Text", "props": { "text": "标题", "weight": "bold", "size": "lg" } },
+    { "id": "card", "type": "Card", "children": ["body"], "props": { "title": "要点" } },
+    { "id": "body", "type": "Markdown", "props": { "text": "- 点1\\n- 点2" } }
+  ]}
+]
+\`\`\`
+
+可用组件类型仅限：Text, Markdown, Button, Card, List, ListItem, Field, Metric, Badge, Row, Column, Divider。`,
+    examples: ['用 GenUI 对比 React 和 Vue', '生成一个前端面试复习清单界面', '解释什么是 A2UI'],
+  },
 ];
 
 export const getPreset = (id: string) => PRESETS.find((p) => p.id === id) ?? PRESETS[0];

@@ -58,10 +58,35 @@ async function* readSSE(body) {
   }
 }
 
+function buildDemoUi(question) {
+  const q = String(question).trim() || '未命名问题';
+  const short = q.length > 36 ? `${q.slice(0, 36)}…` : q;
+  return {
+    type: 'ui',
+    messages: [
+      { type: 'createSurface', surfaceId: 'demo', root: 'root' },
+      {
+        type: 'updateComponents',
+        surfaceId: 'demo',
+        components: [
+          { id: 'root', type: 'Column', children: ['title', 'card'] },
+          { id: 'title', type: 'Text', props: { text: 'GenUI · A2UI 动态界面', weight: 'bold', size: 'lg' } },
+          { id: 'card', type: 'Card', children: ['body'], props: { title: short } },
+          {
+            id: 'body',
+            type: 'Markdown',
+            props: { text: 'Agent 下发声明式 JSON，前端按组件白名单渲染（不执行模型代码）。' },
+          },
+        ],
+      },
+    ],
+  };
+}
+
 async function mockEvents(model, question, signal) {
   const events = [];
   if (String(model).includes('reasoner')) {
-    const reasoning = '先梳理问题要点，再给出结构化回答。';
+    const reasoning = '先梳理问题要点，再给出结构化回答，并下发 A2UI 声明式界面。';
     for (const piece of chunkText(reasoning, 3)) {
       await sleep(8, signal);
       events.push({ type: 'reasoning', content: piece });
@@ -70,11 +95,12 @@ async function mockEvents(model, question, signal) {
 
   const answer = `你的问题是：「${String(question).slice(0, 100)}」
 
-这是 Mock 回退（未读取到 LLM_API_KEY）。请确认 Vercel 环境变量已配置并重新部署。`;
+这是 Mock 回退（未读取到 LLM_API_KEY）。下方卡片由 A2UI \`ui\` 事件驱动。请确认 Vercel 环境变量已配置并重新部署。`;
   for (const piece of chunkText(answer, 4)) {
     await sleep(8, signal);
     events.push({ type: 'content', content: piece });
   }
+  events.push(buildDemoUi(question));
   events.push({ type: 'usage', usage: { prompt: String(question).length, completion: answer.length } });
   events.push({ type: 'done' });
   return events;

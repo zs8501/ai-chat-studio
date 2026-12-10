@@ -6,6 +6,8 @@ export interface ChatRequest {
   model: string;
   messages: { role: Role; content: string }[];
   temperature?: number;
+  /** 前端附加元数据（如 presetId），服务端可忽略 */
+  meta?: { presetId?: string };
 }
 
 export interface ServerInfo {

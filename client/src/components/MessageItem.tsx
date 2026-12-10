@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { A2UIRenderer } from '../a2ui/A2UIRenderer';
 import { copyText } from '../lib/utils';
 import { useChatStore } from '../store/chat';
 import type { Message } from '../types';
@@ -9,17 +10,33 @@ interface Props {
   canRegenerate: boolean;
 }
 
+/** 展示用：去掉正文中的 a2ui 代码块，避免与下方动态界面重复 */
+function stripA2UIFences(content: string) {
+  return content.replace(/```a2ui[\s\S]*?```/gi, '').trim();
+}
+
 /** memo：流式输出时只有正在生成的那条消息会重新渲染 */
 export const MessageItem = memo(function MessageItem({ message, canRegenerate }: Props) {
   const [copied, setCopied] = useState(false);
   const isUser = message.role === 'user';
   const streaming = message.status === 'streaming';
   const thinking = streaming && !message.content;
+  const visibleContent = isUser ? message.content : stripA2UIFences(message.content);
 
   const handleCopy = async () => {
     await copyText(message.content);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleA2UIAction = (action: string) => {
+    if (action === 'suggest_prompt') {
+      void useChatStore.getState().send('再用 GenUI 生成一个前端面试复习清单界面');
+      return;
+    }
+    if (action === 'open_a2ui_docs') {
+      window.open('https://developers.googleblog.com/introducing-a2ui-an-open-project-for-agent-driven-interfaces/', '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
@@ -36,13 +53,17 @@ export const MessageItem = memo(function MessageItem({ message, canRegenerate }:
         <div className="bubble">
           {isUser ? (
             <div className="plain-text">{message.content}</div>
-          ) : message.content ? (
-            <Markdown content={message.content} />
+          ) : visibleContent ? (
+            <Markdown content={visibleContent} />
           ) : (
             thinking && !message.reasoning && <span className="typing"><i /><i /><i /></span>
           )}
           {streaming && message.content && <span className="cursor" />}
         </div>
+
+        {!isUser && message.ui && (
+          <A2UIRenderer surface={message.ui} onAction={handleA2UIAction} />
+        )}
 
         {message.status === 'error' && <div className="message-error">⚠️ {message.error}</div>}
         {message.status === 'stopped' && <div className="message-hint">已停止生成</div>}
