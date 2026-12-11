@@ -56,12 +56,13 @@ export async function streamChat(
     }
 
     const parser = createSSEParser((data) => {
+      let event: StreamEvent;
       try {
-        onEvent(JSON.parse(data) as StreamEvent);
+        event = JSON.parse(data) as StreamEvent;
       } catch {
-        // 非 JSON 分片（例如误返回的 HTML）直接忽略，交由外层兜底
         throw new Error('INVALID_SSE');
       }
+      onEvent(event);
     });
     const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
 
@@ -72,6 +73,8 @@ export async function streamChat(
     }
   } catch (err) {
     if (signal.aborted) throw err;
+    // 模型接口的业务错误（如余额不足）要原样展示。只有连不上 API 时才用前端 Mock。
+    if (err instanceof Error && err.message !== 'INVALID_SSE') throw err;
     await mockStreamChat(body, { signal, onEvent });
   }
 }
