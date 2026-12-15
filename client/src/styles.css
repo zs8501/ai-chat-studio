@@ -819,6 +819,12 @@ button:disabled {
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
+  cursor: pointer;
+}
+
+.a2ui-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .a2ui-btn-primary {

@@ -3,6 +3,7 @@ import type { A2UIComponent, A2UISurface } from './types';
 
 interface Props {
   surface: A2UISurface;
+  disabled?: boolean;
   onAction?: (action: string, payload?: Record<string, unknown>) => void;
 }
 
@@ -14,17 +15,19 @@ function str(props: Record<string, unknown> | undefined, key: string, fallback =
 function Node({
   id,
   surface,
+  disabled,
   onAction,
 }: {
   id: string;
   surface: A2UISurface;
+  disabled?: boolean;
   onAction?: Props['onAction'];
 }) {
   const node = surface.components[id];
   if (!node) return null;
 
   const kids = (node.children ?? []).map((cid) => (
-    <Node key={cid} id={cid} surface={surface} onAction={onAction} />
+    <Node key={cid} id={cid} surface={surface} disabled={disabled} onAction={onAction} />
   ));
 
   switch (node.type) {
@@ -61,6 +64,7 @@ function Node({
         <button
           type="button"
           className={`a2ui-btn a2ui-btn-${variant}`}
+          disabled={disabled}
           onClick={() => onAction?.(action, { componentId: node.id, ...(node.props ?? {}) })}
         >
           {str(node.props, 'label', '按钮')}
@@ -99,11 +103,11 @@ function Node({
   }
 }
 
-export function A2UIRenderer({ surface, onAction }: Props) {
+export function A2UIRenderer({ surface, disabled, onAction }: Props) {
   return (
     <div className="a2ui-surface" data-surface={surface.surfaceId}>
       <div className="a2ui-surface-tag">GenUI · A2UI</div>
-      <Node id={surface.root} surface={surface} onAction={onAction} />
+      <Node id={surface.root} surface={surface} disabled={disabled} onAction={onAction} />
     </div>
   );
 }

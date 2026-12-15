@@ -63,7 +63,9 @@ export const PRESETS: Preset[] = [
 ]
 \`\`\`
 
-可用组件类型仅限：Text, Markdown, Button, Card, List, ListItem, Field, Metric, Badge, Row, Column, Divider。`,
+可用组件类型仅限：Text, Markdown, Button, Card, List, ListItem, Field, Metric, Badge, Row, Column, Divider。
+
+Button 必须可点击：action 固定为 "send"，另外给 label（按钮文案）和 prompt（点击后作为用户下一句话发给助手的完整原话）。不要只放 label。`,
     examples: ['用 GenUI 对比 React 和 Vue', '生成一个前端面试复习清单界面', '解释什么是 A2UI'],
   },
 ];
