@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { applyA2UIMessages } from '../a2ui/apply';
 import { extractA2UIFromMarkdown } from '../a2ui/parse';
 import { streamChat } from '../api/chat';
@@ -229,6 +229,23 @@ export const useChatStore = create<ChatState>()(
     {
       name: 'ai-chat-studio',
       version: 1,
+      storage: createJSONStorage(() => ({
+        getItem: (name) => {
+          const uid = localStorage.getItem('ai-chat-studio:uid');
+          const key = uid ? `${name}:${uid}` : name;
+          return localStorage.getItem(key);
+        },
+        setItem: (name, value) => {
+          const uid = localStorage.getItem('ai-chat-studio:uid');
+          const key = uid ? `${name}:${uid}` : name;
+          localStorage.setItem(key, value);
+        },
+        removeItem: (name) => {
+          const uid = localStorage.getItem('ai-chat-studio:uid');
+          const key = uid ? `${name}:${uid}` : name;
+          localStorage.removeItem(key);
+        },
+      })),
       partialize: ({ conversations, activeId, model, theme }) => ({ conversations, activeId, model, theme }),
       // 刷新页面时中断的流式消息标记为已停止
       merge: (persisted, current) => {

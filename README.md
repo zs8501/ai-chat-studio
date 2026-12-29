@@ -18,6 +18,7 @@
 - 🌗 **主题切换**：亮色 / 暗色，默认跟随系统
 - 📱 **响应式布局**：移动端侧边栏抽屉
 - 🔐 **BFF 代理**：API Key 只保存在服务端，含参数校验与限流
+- 👤 **账号体系**：注册 / 登录 / 退出 / 修改密码，会话使用 HttpOnly Cookie，用户数据存在 Neon
 
 ## 技术亮点
 
@@ -63,11 +64,22 @@ git clone https://github.com/<your-name>/ai-chat-studio.git
 cd ai-chat-studio
 npm install
 
-# 可选：接入真实模型
-cp .env.example .env   # 填写 LLM_API_KEY
+# 复制环境变量
+cp .env.example .env
+# 必填 DATABASE_URL（Neon）
+# 可选 LLM_API_KEY（不填则 Mock 演示）
 
 npm run dev            # 前端 http://localhost:5173 ，服务端 http://localhost:3001
 ```
+
+### 接入 Neon
+
+1. 打开 [console.neon.tech](https://console.neon.tech) 创建免费项目  
+2. 在 Connect 中复制 **pooled** 连接串  
+3. 写入本地 `.env` 的 `DATABASE_URL`  
+4. 部署到 Vercel 时，在 Project Settings → Environment Variables 同样配置 `DATABASE_URL`（以及 `LLM_API_KEY`）
+
+服务启动后会自动创建 `users`、`sessions` 表。未登录不能调用 `/api/chat`。
 
 DeepSeek API Key 在 [platform.deepseek.com](https://platform.deepseek.com/) 申请。切换其他模型只需修改 `.env`：
 
@@ -87,7 +99,7 @@ npm run build && npm start   # 服务端同时托管前端，访问 http://local
 
 ```bash
 docker build -t ai-chat-studio .
-docker run -d -p 3001:3001 -e LLM_API_KEY=sk-xxx ai-chat-studio
+docker run -d -p 3001:3001 -e LLM_API_KEY=sk-xxx -e DATABASE_URL=postgresql://... ai-chat-studio
 ```
 
 ## 目录结构
@@ -104,7 +116,9 @@ docker run -d -p 3001:3001 -e LLM_API_KEY=sk-xxx ai-chat-studio
 ├── server/                 # BFF 服务
 │   └── src/
 │       ├── a2ui/           # Mock 用 A2UI 演示面板
-│       ├── chat.ts         # /api/chat 路由，参数校验 + SSE 推送
+│       ├── auth.ts         # 注册 / 登录 / 退出 / 修改密码
+│       ├── chat.ts         # /api/chat 路由，登录校验 + SSE 推送
+│       ├── db.ts           # Neon 连接与建表
 │       ├── llm.ts          # OpenAI 兼容协议流式调用
 │       ├── mock.ts         # Mock 演示模式（含 ui 事件）
 │       └── rateLimit.ts    # 简易限流

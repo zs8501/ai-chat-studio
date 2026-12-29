@@ -2,6 +2,7 @@ node_modules
 dist
 public
 .env
+neon-database-url.txt
 *.log
 .DS_Store
 .vercel

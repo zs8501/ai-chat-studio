@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { config } from './config.js';
+import { hasDatabase } from './db.js';
 import { llmStream } from './llm.js';
 import { mockStream } from './mock.js';
 import { rateLimit } from './rateLimit.js';
+import { getRequestUser } from './session.js';
 import type { ChatMessage, ChatParams, StreamEvent } from './types.js';
 
 const ROLES = new Set(['system', 'user', 'assistant']);
@@ -32,6 +34,23 @@ function parseParams(body: unknown): ChatParams | string {
 export const chatRouter = Router();
 
 chatRouter.post('/chat', rateLimit({ windowMs: 60_000, limit: 20 }), async (req, res) => {
+  if (!hasDatabase()) {
+    res.status(503).json({ error: '未配置 DATABASE_URL，请先接入 Neon 数据库' });
+    return;
+  }
+
+  try {
+    const user = await getRequestUser(req);
+    if (!user) {
+      res.status(401).json({ error: '请先登录' });
+      return;
+    }
+  } catch (err) {
+    console.error('[chat/auth]', err);
+    res.status(500).json({ error: '登录校验失败' });
+    return;
+  }
+
   const params = parseParams(req.body);
   if (typeof params === 'string') {
     res.status(400).json({ error: params });

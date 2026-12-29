@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import type { ServerInfo } from '../api/chat';
 import { formatTime } from '../lib/utils';
 import { getPreset } from '../presets';
+import { useAuthStore } from '../store/auth';
 import { useChatStore } from '../store/chat';
+import { PasswordDialog } from './PasswordDialog';
 
 interface Props {
   open: boolean;
@@ -16,7 +18,10 @@ export function Sidebar({ open, onClose, serverInfo }: Props) {
   const theme = useChatStore((s) => s.theme);
   const isStreaming = useChatStore((s) => s.isStreaming);
   const { newConversation, selectConversation, deleteConversation, toggleTheme } = useChatStore.getState();
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
   const [keyword, setKeyword] = useState('');
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const k = keyword.trim().toLowerCase();
@@ -80,13 +85,22 @@ export function Sidebar({ open, onClose, serverInfo }: Props) {
         <div className="sidebar-footer">
           <span className={`status-dot ${serverInfo ? (serverInfo.mock ? 'mock' : 'online') : 'offline'}`} />
           <span className="status-text">
-            {serverInfo ? (serverInfo.mock ? 'Mock 演示模式' : '已连接模型') : '服务未连接'}
+            {user?.email ?? (serverInfo ? (serverInfo.mock ? 'Mock 演示模式' : '已连接模型') : '服务未连接')}
           </span>
           <button className="icon-btn" title="切换主题" onClick={toggleTheme}>
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
         </div>
+        <div className="sidebar-account">
+          <button className="text-btn" onClick={() => setPasswordOpen(true)}>
+            修改密码
+          </button>
+          <button className="text-btn" onClick={() => void logout()}>
+            退出登录
+          </button>
+        </div>
       </aside>
+      {passwordOpen && <PasswordDialog onClose={() => setPasswordOpen(false)} />}
     </>
   );
 }
