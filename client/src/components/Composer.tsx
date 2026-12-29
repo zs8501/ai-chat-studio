@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { requireAuth } from '../lib/requireAuth';
 import { useChatStore } from '../store/chat';
 
 export function Composer() {
@@ -21,6 +22,7 @@ export function Composer() {
 
   const submit = () => {
     if (!text.trim() || isStreaming) return;
+    if (!requireAuth()) return;
     send(text);
     setText('');
   };

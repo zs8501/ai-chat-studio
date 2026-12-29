@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { requireAuth } from '../lib/requireAuth';
 import { getPreset, PRESETS } from '../presets';
 import { useActiveConversation, useChatStore } from '../store/chat';
 import { Composer } from './Composer';
@@ -82,7 +83,14 @@ export function ChatView({ models, onOpenSidebar }: Props) {
             </div>
             <div className="examples">
               {preset.examples.map((e) => (
-                <button key={e} className="example" onClick={() => send(e)}>
+                <button
+                  key={e}
+                  className="example"
+                  onClick={() => {
+                    if (!requireAuth()) return;
+                    void send(e);
+                  }}
+                >
                   {e} →
                 </button>
               ))}

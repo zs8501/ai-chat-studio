@@ -1,5 +1,6 @@
 import { memo, useState } from 'react';
 import { A2UIRenderer } from '../a2ui/A2UIRenderer';
+import { requireAuth } from '../lib/requireAuth';
 import { copyText } from '../lib/utils';
 import { useChatStore } from '../store/chat';
 import type { Message } from '../types';
@@ -59,6 +60,7 @@ export const MessageItem = memo(function MessageItem({ message, canRegenerate }:
       (action === 'suggest_prompt' ? '再用 GenUI 生成一个前端面试复习清单界面' : textProp(payload, 'label'));
     if (!prompt) return;
 
+    if (!requireAuth()) return;
     void useChatStore.getState().send(prompt);
   };
 
@@ -99,7 +101,13 @@ export const MessageItem = memo(function MessageItem({ message, canRegenerate }:
               </button>
             )}
             {canRegenerate && (
-              <button className="text-btn" onClick={() => useChatStore.getState().regenerate()}>
+              <button
+                className="text-btn"
+                onClick={() => {
+                  if (!requireAuth()) return;
+                  void useChatStore.getState().regenerate();
+                }}
+              >
                 重新生成
               </button>
             )}

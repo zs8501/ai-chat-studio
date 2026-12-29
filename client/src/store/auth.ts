@@ -13,11 +13,16 @@ interface AuthState {
   user: AuthUser | null;
   ready: boolean;
   bootError: string;
+  authOpen: boolean;
+  authMode: 'login' | 'register';
+  authHint: string;
   bootstrap: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  openAuth: (mode?: 'login' | 'register', hint?: string) => void;
+  closeAuth: () => void;
 }
 
 const UID_KEY = 'ai-chat-studio:uid';
@@ -36,6 +41,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   ready: false,
   bootError: '',
+  authOpen: false,
+  authMode: 'login',
+  authHint: '',
 
   bootstrap: async () => {
     try {
@@ -58,14 +66,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     const user = await login(email, password);
     rememberUserId(user.id);
     await syncChatStorage();
-    set({ user, bootError: '' });
+    set({ user, bootError: '', authOpen: false, authHint: '' });
   },
 
   register: async (email, password) => {
     const user = await register(email, password);
     rememberUserId(user.id);
     await syncChatStorage();
-    set({ user, bootError: '' });
+    set({ user, bootError: '', authOpen: false, authHint: '' });
   },
 
   logout: async () => {
@@ -81,4 +89,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   changePassword: async (currentPassword, newPassword) => {
     await changePassword(currentPassword, newPassword);
   },
+
+  openAuth: (mode = 'login', hint = '') => set({ authOpen: true, authMode: mode, authHint: hint }),
+  closeAuth: () => set({ authOpen: false, authHint: '' }),
 }));

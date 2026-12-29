@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ServerInfo } from '../api/chat';
 import { formatTime } from '../lib/utils';
 import { getPreset } from '../presets';
@@ -20,13 +20,25 @@ export function Sidebar({ open, onClose, serverInfo }: Props) {
   const { newConversation, selectConversation, deleteConversation, toggleTheme } = useChatStore.getState();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const openAuth = useAuthStore((s) => s.openAuth);
   const [keyword, setKeyword] = useState('');
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const k = keyword.trim().toLowerCase();
     return k ? conversations.filter((c) => c.title.toLowerCase().includes(k)) : conversations;
   }, [conversations, keyword]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [accountOpen]);
 
   return (
     <>
@@ -82,22 +94,66 @@ export function Sidebar({ open, onClose, serverInfo }: Props) {
           {filtered.length === 0 && <li className="conversation-empty">{keyword ? '没有匹配的会话' : '暂无会话'}</li>}
         </ul>
 
-        <div className="sidebar-footer">
-          <span className={`status-dot ${serverInfo ? (serverInfo.mock ? 'mock' : 'online') : 'offline'}`} />
-          <span className="status-text">
-            {user?.email ?? (serverInfo ? (serverInfo.mock ? 'Mock 演示模式' : '已连接模型') : '服务未连接')}
-          </span>
+        <div className="sidebar-footer" ref={accountRef}>
+          <button className="account-trigger" type="button" onClick={() => setAccountOpen((v) => !v)}>
+            <span className={`status-dot ${serverInfo ? (serverInfo.mock ? 'mock' : 'online') : 'offline'}`} />
+            <span className="status-text ellipsis">{user?.email ?? '未登录'}</span>
+          </button>
           <button className="icon-btn" title="切换主题" onClick={toggleTheme}>
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
-        </div>
-        <div className="sidebar-account">
-          <button className="text-btn" onClick={() => setPasswordOpen(true)}>
-            修改密码
-          </button>
-          <button className="text-btn" onClick={() => void logout()}>
-            退出登录
-          </button>
+          {accountOpen && (
+            <div className="account-menu">
+              <div className="account-menu-title">{user ? user.email : '账号'}</div>
+              {user ? (
+                <>
+                  <button
+                    className="account-menu-item"
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setPasswordOpen(true);
+                    }}
+                  >
+                    修改密码
+                  </button>
+                  <button
+                    className="account-menu-item"
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      void logout();
+                    }}
+                  >
+                    退出登录
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    className="account-menu-item"
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      openAuth('login');
+                    }}
+                  >
+                    登录
+                  </button>
+                  <button
+                    className="account-menu-item"
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      openAuth('register');
+                    }}
+                  >
+                    注册
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </aside>
       {passwordOpen && <PasswordDialog onClose={() => setPasswordOpen(false)} />}

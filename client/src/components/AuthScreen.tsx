@@ -4,7 +4,10 @@ import { useAuthStore } from '../store/auth';
 export function AuthScreen({ setupError }: { setupError?: string }) {
   const login = useAuthStore((s) => s.login);
   const register = useAuthStore((s) => s.register);
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const closeAuth = useAuthStore((s) => s.closeAuth);
+  const authMode = useAuthStore((s) => s.authMode);
+  const authHint = useAuthStore((s) => s.authHint);
+  const [mode, setMode] = useState<'login' | 'register'>(authMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -30,11 +33,11 @@ export function AuthScreen({ setupError }: { setupError?: string }) {
   };
 
   return (
-    <div className="auth-page">
-      <form className="auth-card" onSubmit={submit}>
+    <div className="dialog-mask" onClick={closeAuth}>
+      <form className="auth-card dialog-card" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="auth-brand">✨ AI Chat Studio</div>
         <h1>{mode === 'login' ? '登录' : '注册'}</h1>
-        <p className="auth-sub">登录后即可使用对话。账号保存在 Neon 数据库中。</p>
+        <p className="auth-sub">{authHint || '登录后即可使用对话。账号保存在 Neon 数据库中。'}</p>
 
         {setupError && <div className="auth-banner">{setupError}</div>}
 
@@ -82,16 +85,21 @@ export function AuthScreen({ setupError }: { setupError?: string }) {
           {pending ? '请稍候…' : mode === 'login' ? '登录' : '注册并登录'}
         </button>
 
-        <button
-          className="text-btn auth-switch"
-          type="button"
-          onClick={() => {
-            setMode(mode === 'login' ? 'register' : 'login');
-            setError('');
-          }}
-        >
-          {mode === 'login' ? '没有账号？去注册' : '已有账号？去登录'}
-        </button>
+        <div className="dialog-actions auth-dialog-actions">
+          <button className="text-btn" type="button" onClick={closeAuth}>
+            稍后再说
+          </button>
+          <button
+            className="text-btn auth-switch"
+            type="button"
+            onClick={() => {
+              setMode(mode === 'login' ? 'register' : 'login');
+              setError('');
+            }}
+          >
+            {mode === 'login' ? '没有账号？去注册' : '已有账号？去登录'}
+          </button>
+        </div>
       </form>
     </div>
   );
