@@ -12,6 +12,11 @@ interface ChatCompletionResponse {
   usage?: { prompt_tokens: number; completion_tokens: number } | null;
 }
 
+function cleanModelText(text: string | null | undefined): string {
+  if (!text) return '';
+  return text.replace(/<ds_safety>[\s\S]*?<\/ds_safety>/gi, '');
+}
+
 async function* streamCompletion(params: ChatParams, signal: AbortSignal): AsyncGenerator<StreamEvent> {
   const response = await fetch(`${config.baseURL}/chat/completions`, {
     method: 'POST',
@@ -40,8 +45,10 @@ async function* streamCompletion(params: ChatParams, signal: AbortSignal): Async
 
     const chunk = JSON.parse(data) as ChatCompletionChunk;
     const delta = chunk.choices?.[0]?.delta;
-    if (delta?.reasoning_content) yield { type: 'reasoning', content: delta.reasoning_content };
-    if (delta?.content) yield { type: 'content', content: delta.content };
+    const reasoning = cleanModelText(delta?.reasoning_content);
+    const content = cleanModelText(delta?.content);
+    if (reasoning) yield { type: 'reasoning', content: reasoning };
+    if (content) yield { type: 'content', content };
     if (chunk.usage) {
       yield {
         type: 'usage',
@@ -75,8 +82,10 @@ async function* completeOnce(params: ChatParams, signal: AbortSignal): AsyncGene
 
   const data = JSON.parse(text) as ChatCompletionResponse;
   const message = data.choices?.[0]?.message;
-  if (message?.reasoning_content) yield { type: 'reasoning', content: message.reasoning_content };
-  if (message?.content) yield { type: 'content', content: message.content };
+  const reasoning = cleanModelText(message?.reasoning_content).trim();
+  const content = cleanModelText(message?.content).trim();
+  if (reasoning) yield { type: 'reasoning', content: reasoning };
+  if (content) yield { type: 'content', content };
   if (data.usage) {
     yield {
       type: 'usage',
