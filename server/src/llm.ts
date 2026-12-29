@@ -9,6 +9,7 @@ interface ChatCompletionChunk {
 
 /** 调用 OpenAI 兼容接口（DeepSeek / 通义千问 / OpenAI 等），并转换为统一事件流 */
 export async function* llmStream(params: ChatParams, signal: AbortSignal): AsyncGenerator<StreamEvent> {
+  console.log('[llm] request', { baseURL: config.baseURL, model: params.model, hasKey: Boolean(config.apiKey) });
   const response = await fetch(`${config.baseURL}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -25,6 +26,7 @@ export async function* llmStream(params: ChatParams, signal: AbortSignal): Async
     signal,
   });
 
+  console.log('[llm] status', response.status);
   if (!response.ok || !response.body) {
     const text = await response.text().catch(() => '');
     throw new Error(`模型接口返回错误 ${response.status}：${text.slice(0, 300)}`);

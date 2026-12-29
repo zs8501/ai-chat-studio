@@ -81,7 +81,7 @@ export async function POST(request) {
 
       try {
         controller.enqueue(encoder.encode(': connected\n\n'));
-        const timeout = AbortSignal.timeout(25_000);
+        const timeout = AbortSignal.timeout(50_000);
         const streamSignal = AbortSignal.any([signal, timeout]);
         console.log('[chat] start', { mock: appConfig.mock, model: params.model });
         const source = appConfig.mock ? mockStream(params, streamSignal) : llmStream(params, streamSignal);
