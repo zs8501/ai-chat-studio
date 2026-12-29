@@ -80,14 +80,19 @@ export async function POST(request) {
       const send = (event) => controller.enqueue(encoder.encode(sseEncode(event)));
 
       try {
-        const source = appConfig.mock ? mockStream(params, signal) : llmStream(params, signal);
+        controller.enqueue(encoder.encode(': connected\n\n'));
+        const timeout = AbortSignal.timeout(25_000);
+        const streamSignal = AbortSignal.any([signal, timeout]);
+        console.log('[chat] start', { mock: appConfig.mock, model: params.model });
+        const source = appConfig.mock ? mockStream(params, streamSignal) : llmStream(params, streamSignal);
         for await (const event of source) send(event);
         send({ type: 'done' });
         controller.close();
       } catch (err) {
         if (!signal.aborted) {
           console.error('[chat]', err);
-          send({ type: 'error', message: err instanceof Error ? err.message : '未知错误' });
+          const timedOut = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+          send({ type: 'error', message: timedOut ? '模型响应超时，请稍后重试' : err instanceof Error ? err.message : '未知错误' });
         }
         try {
           controller.close();
